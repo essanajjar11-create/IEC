@@ -1,0 +1,2 @@
+timestamp,source,severity,message,detail
+2026-12-21T20:20:46.651Z,SYSTEM,INFO,"Loaded IEEE 33-Bus (IEC 12.66 kV / 50 Hz) (33 buses, 7 SIPROTEC 5 IEDs)",

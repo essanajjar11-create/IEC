@@ -1,0 +1,185 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SCL xmlns="http://www.iec.ch/61850/2003/SCL" version="2007" revision="B" release="4">
+  <Header id="IED_L78_CID" version="1.0" revision="1" toolID="IEC-SIPROTEC5-DIGSI5">
+    <History>
+      <Hitem version="1.0" revision="1" when="2026-12-21T20:19:50Z" who="Protection Engineer" what="Generated CID for IED_L78 (7SA87)"/>
+    </History>
+  </Header>
+  <Substation name="SUB_IEEE9_IEC" desc="IEEE 9-Bus (IEC 220 kV / 50 Hz)">
+    <VoltageLevel name="VL_220kV" nomFreq="50">
+      <Voltage multiplier="k" unit="V">220</Voltage>
+      <Bay name="IED_L78" desc="Bay L7-8 (220 kV)">
+        <ConductingEquipment name="CB_L78" type="CBR" desc="Q78 OHL 7-8">
+          <LNode lnInst="1" lnClass="XCBR" iedName="IED_L78" ldInst="CTRL"/>
+        </ConductingEquipment>
+      </Bay>
+    </VoltageLevel>
+  </Substation>
+  <Communication>
+    <SubNetwork name="IEC61850_StationBus" type="8-MMS">
+      <ConnectedAP iedName="IED_L78" apName="AP1">
+        <Address>
+          <P type="IP">10.16.1.25</P>
+          <P type="IP-SUBNET">255.255.255.0</P>
+          <P type="IP-GATEWAY">10.16.1.1</P>
+        </Address>
+        <GSE ldInst="CTRL" cbName="gcb_IED_L78">
+          <Address>
+            <P type="MAC-Address">01:0C:CD:01:00:25</P>
+            <P type="APPID">0025</P>
+            <P type="VLAN-ID">108</P>
+            <P type="VLAN-PRIORITY">4</P>
+          </Address>
+          <MinTime unit="s" multiplier="m">2</MinTime>
+          <MaxTime unit="s" multiplier="m">1000</MaxTime>
+        </GSE>
+      </ConnectedAP>
+    </SubNetwork>
+  </Communication>
+  <IED name="IED_L78" type="7SA87" manufacturer="Siemens" configVersion="SIPROTEC5-V9.80" desc="Siemens SIPROTEC 5 7SA87 Protection &amp; Automation IED">
+    <Private type="SIEMENS-SIPROTEC5-SETTINGS">
+      <Setting name="ar_dead_time_s" value="0.8"/>
+      <Setting name="ar_enabled" value="True"/>
+      <Setting name="bf_delay_s" value="0.15"/>
+      <Setting name="bf_enabled" value="True"/>
+      <Setting name="diff_pickup_pu" value="0.0"/>
+      <Setting name="iec_curve" value="SI"/>
+      <Setting name="inst_pickup_a" value="6000.0"/>
+      <Setting name="interlock_enabled" value="True"/>
+      <Setting name="pickup_a" value="750.0"/>
+      <Setting name="tms" value="0.25"/>
+      <Setting name="zone1_pct" value="80.0"/>
+      <Setting name="zone1_t_s" value="0.02"/>
+      <Setting name="zone2_pct" value="120.0"/>
+      <Setting name="zone2_t_s" value="0.35"/>
+      <Setting name="zone3_pct" value="160.0"/>
+      <Setting name="zone3_t_s" value="0.9"/>
+    </Private>
+    <AccessPoint name="AP1">
+      <Server>
+        <Authentication/>
+        <LDevice inst="CTRL">
+          <LN0 lnClass="LLN0" inst="" lnType="LLN0_SIP5">
+            <DataSet name="DS_GOOSE_TRIP">
+              <FCDA ldInst="PROT" lnClass="PTRC" lnInst="1" doName="Tr" daName="general" fc="ST"/>
+              <FCDA ldInst="PROT" lnClass="RBRF" lnInst="1" doName="OpEx" daName="general" fc="ST"/>
+              <FCDA ldInst="CTRL" lnClass="XCBR" lnInst="1" doName="Pos" daName="stVal" fc="ST"/>
+            </DataSet>
+            <ReportControl name="rcb_IED_L78" datSet="DS_GOOSE_TRIP" confRev="1" rptID="IED_L78_MMS"/>
+            <GSEControl name="gcb_IED_L78" appID="0025" datSet="DS_GOOSE_TRIP" confRev="1" type="GOOSE"/>
+            <Inputs>
+              <ExtRef iedName="IED_T2" ldInst="PROT" lnClass="RBRF" lnInst="1" doName="OpEx" daName="general" intAddr="CFC_50BF_Rx_IED_T2" serviceType="GOOSE" srcLDInst="CTRL" srcLNClass="LLN0" srcCBName="gcb_IED_T2" desc="50BF Breaker Failure GOOSE back-trip from IED_T2 on B7"/>
+              <ExtRef iedName="IED_L57" ldInst="PROT" lnClass="RBRF" lnInst="1" doName="OpEx" daName="general" intAddr="CFC_50BF_Rx_IED_L57" serviceType="GOOSE" srcLDInst="CTRL" srcLNClass="LLN0" srcCBName="gcb_IED_L57" desc="50BF Breaker Failure GOOSE back-trip from IED_L57 on B7"/>
+              <ExtRef iedName="IED_L89" ldInst="PROT" lnClass="RBRF" lnInst="1" doName="OpEx" daName="general" intAddr="CFC_50BF_Rx_IED_L89" serviceType="GOOSE" srcLDInst="CTRL" srcLNClass="LLN0" srcCBName="gcb_IED_L89" desc="50BF Breaker Failure GOOSE back-trip from IED_L89 on B8"/>
+              <ExtRef iedName="IED_F8" ldInst="PROT" lnClass="RBRF" lnInst="1" doName="OpEx" daName="general" intAddr="CFC_50BF_Rx_IED_F8" serviceType="GOOSE" srcLDInst="CTRL" srcLNClass="LLN0" srcCBName="gcb_IED_F8" desc="50BF Breaker Failure GOOSE back-trip from IED_F8 on B8"/>
+              <ExtRef iedName="IED_L89" ldInst="PROT" lnClass="PTRC" lnInst="1" doName="Tr" daName="general" intAddr="CFC_POTT_Rx_IED_L89" serviceType="GOOSE" srcLDInst="CTRL" srcLNClass="LLN0" srcCBName="gcb_IED_L89" desc="POTT remote-bus teleprotection permissive trip from IED_L89 (Bus 8)"/>
+            </Inputs>
+          </LN0>
+          <LN lnClass="LPHD" inst="1" lnType="LPHD_SIP5"/>
+          <LN lnClass="XCBR" inst="1" lnType="XCBR_SIP5"/>
+          <LN lnClass="CSWI" inst="1" lnType="CSWI_SIP5"/>
+          <LN lnClass="CILO" inst="1" lnType="CILO_SIP5"/>
+          <LN lnClass="RSYN" inst="1" lnType="RSYN_SIP5"/>
+        </LDevice>
+        <LDevice inst="MEAS">
+          <LN0 lnClass="LLN0" inst="" lnType="LLN0_SIP5"/>
+          <LN lnClass="MMXU" inst="1" lnType="MMXU_SIP5"/>
+        </LDevice>
+        <LDevice inst="PROT">
+          <LN0 lnClass="LLN0" inst="" lnType="LLN0_SIP5"/>
+          <LN lnClass="PTRC" inst="1" lnType="PTRC_SIP5"/>
+          <LN lnClass="PTOC" inst="1" lnType="PTOC_SIP5"/>
+          <LN lnClass="PIOC" inst="1" lnType="PIOC_SIP5"/>
+          <LN lnClass="PDIS" inst="1" lnType="PDIS_SIP5"/>
+          <LN lnClass="RREC" inst="1" lnType="RREC_SIP5"/>
+          <LN lnClass="RBRF" inst="1" lnType="RBRF_SIP5"/>
+        </LDevice>
+      </Server>
+    </AccessPoint>
+  </IED>
+  <DataTypeTemplates>
+    <LNodeType id="LLN0_SIP5" lnClass="LLN0">
+      <DO name="Mod" type="ENC"/>
+      <DO name="Beh" type="ENS"/>
+      <DO name="Health" type="ENS"/>
+    </LNodeType>
+    <LNodeType id="LPHD_SIP5" lnClass="LPHD">
+      <DO name="PhyHealth" type="ENS"/>
+    </LNodeType>
+    <LNodeType id="MMXU_SIP5" lnClass="MMXU">
+      <DO name="A" type="WYE"/>
+      <DO name="PhV" type="WYE"/>
+      <DO name="TotW" type="MV"/>
+      <DO name="Hz" type="MV"/>
+    </LNodeType>
+    <LNodeType id="XCBR_SIP5" lnClass="XCBR">
+      <DO name="Pos" type="DPC"/>
+      <DO name="BlkOpn" type="SPC"/>
+      <DO name="BlkCls" type="SPC"/>
+    </LNodeType>
+    <LNodeType id="CSWI_SIP5" lnClass="CSWI">
+      <DO name="Pos" type="DPC"/>
+    </LNodeType>
+    <LNodeType id="CILO_SIP5" lnClass="CILO">
+      <DO name="EnaOpn" type="SPS"/>
+      <DO name="EnaCls" type="SPS"/>
+    </LNodeType>
+    <LNodeType id="RSYN_SIP5" lnClass="RSYN">
+      <DO name="Rel" type="SPS"/>
+    </LNodeType>
+    <LNodeType id="PTOC_SIP5" lnClass="PTOC">
+      <DO name="Str" type="ACD"/>
+      <DO name="Op" type="ACT"/>
+    </LNodeType>
+    <LNodeType id="PIOC_SIP5" lnClass="PIOC">
+      <DO name="Str" type="ACD"/>
+      <DO name="Op" type="ACT"/>
+    </LNodeType>
+    <LNodeType id="PDIS_SIP5" lnClass="PDIS">
+      <DO name="Str" type="ACD"/>
+      <DO name="Op" type="ACT"/>
+    </LNodeType>
+    <LNodeType id="PDIF_SIP5" lnClass="PDIF">
+      <DO name="Str" type="ACD"/>
+      <DO name="Op" type="ACT"/>
+    </LNodeType>
+    <LNodeType id="RREC_SIP5" lnClass="RREC">
+      <DO name="Op" type="ACT"/>
+      <DO name="AutoRecSt" type="ENS"/>
+    </LNodeType>
+    <LNodeType id="RBRF_SIP5" lnClass="RBRF">
+      <DO name="OpEx" type="ACT"/>
+      <DO name="OpIn" type="ACT"/>
+    </LNodeType>
+    <LNodeType id="PTRC_SIP5" lnClass="PTRC">
+      <DO name="Tr" type="ACT"/>
+    </LNodeType>
+    <DOType id="ENC" cdc="ENC">
+      <DA name="mag" fc="MX" bType="Struct" type="AnalogueValue"/>
+    </DOType>
+    <DOType id="ENS" cdc="ENS">
+      <DA name="mag" fc="MX" bType="Struct" type="AnalogueValue"/>
+    </DOType>
+    <DOType id="WYE" cdc="WYE">
+      <DA name="mag" fc="MX" bType="Struct" type="AnalogueValue"/>
+    </DOType>
+    <DOType id="MV" cdc="MV">
+      <DA name="mag" fc="MX" bType="Struct" type="AnalogueValue"/>
+    </DOType>
+    <DOType id="DPC" cdc="DPC">
+      <DA name="stVal" fc="ST" bType="Dbpos"/>
+    </DOType>
+    <DOType id="SPC" cdc="SPC">
+      <DA name="mag" fc="MX" bType="Struct" type="AnalogueValue"/>
+    </DOType>
+    <DOType id="SPS" cdc="SPS">
+      <DA name="stVal" fc="ST" bType="BOOLEAN"/>
+    </DOType>
+    <DOType id="ACD" cdc="ACD">
+      <DA name="general" fc="ST" bType="BOOLEAN"/>
+    </DOType>
+    <DOType id="ACT" cdc="ACT">
+      <DA name="general" fc="ST" bType="BOOLEAN"/>
+    </DOType>
+  </DataTypeTemplates>
+</SCL>

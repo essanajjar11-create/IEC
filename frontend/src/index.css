@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Fira Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --color-bg: #020617;
+  --color-surface: #0f172a;
+  --color-card: #1e293b;
+  --color-border: #334155;
+  --color-fg: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-accent: #22c55e;
+  --color-hv: #38bdf8;
+  --color-mv: #f59e0b;
+  --color-fault: #ef4444;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 #0f172a;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes flowDash {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.flow-animated {
+  stroke-dasharray: 6 6;
+  animation: flowDash 1.1s linear infinite;
+}
+
+.flow-animated-reverse {
+  stroke-dasharray: 6 6;
+  animation: flowDash 1.1s linear infinite reverse;
+}
+
+@keyframes faultPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.14);
+  }
+}
+
+.fault-pulse {
+  animation: faultPulse 0.95s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes faultRipple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+.fault-ripple {
+  animation: faultRipple 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sld-cb-hover-ring {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.sld-cb-group:hover .sld-cb-hover-ring {
+  opacity: 0.85;
+}
+
+.sld-interactive {
+  transition: filter 0.15s ease-out;
+}
+
+.sld-interactive:hover {
+  filter: brightness(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-animated,
+  .flow-animated-reverse,
+  .fault-pulse,
+  .fault-ripple {
+    animation: none;
+  }
+}

@@ -1,0 +1,1 @@
+{"breaker_id":"CB_B6_26","sync_ok":true,"mode":"LIVE_SYNC","delta_v_pct":0.19,"delta_angle_deg":-0.04,"delta_f_hz":0.0,"v_from_pu":0.9497,"v_to_pu":0.9477,"angle_from_deg":0.13,"angle_to_deg":0.17,"limits":{"max_dv_pct":5.0,"max_angle_deg":20.0,"max_df_hz":0.2},"reason":"RSYN1 SYNC OK: ΔV=0.19%, Δθ=-0.04°, Δf=0.000 Hz"}

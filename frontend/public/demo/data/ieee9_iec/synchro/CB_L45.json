@@ -1,0 +1,1 @@
+{"breaker_id":"CB_L45","sync_ok":true,"mode":"LIVE_SYNC","delta_v_pct":3.02,"delta_angle_deg":1.77,"delta_f_hz":0.0,"v_from_pu":1.0258,"v_to_pu":0.9956,"angle_from_deg":-2.22,"angle_to_deg":-3.99,"limits":{"max_dv_pct":5.0,"max_angle_deg":20.0,"max_df_hz":0.2},"reason":"RSYN1 SYNC OK: ΔV=3.02%, Δθ=+1.77°, Δf=0.000 Hz"}

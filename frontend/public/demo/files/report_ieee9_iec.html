@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IEC Grid &amp; SIPROTEC 5 Engineering Report — IEEE 9-Bus (IEC 220 kV / 50 Hz)</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --bg-subtle: #f8fafc;
+      --accent: #0369a1;
+      --ok-bg: #dcfce7; --ok-fg: #166534;
+      --warn-bg: #fef3c7; --warn-fg: #92400e;
+      --crit-bg: #fee2e2; --crit-fg: #991b1b;
+      --info-bg: #e0f2fe; --info-fg: #075985;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink);
+      background: #e2e8f0;
+    }
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 32px 38px;
+      border-radius: 6px;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+    }
+    .toolbar {
+      max-width: 1080px;
+      margin: 0 auto 14px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 18px;
+      border-radius: 6px;
+    }
+    .toolbar-meta { font-size: 12px; color: #cbd5e1; }
+    .btn-print {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .btn-print:hover { background: #0369a1; }
+    header.doc-header {
+      border-bottom: 2.5px solid #0f172a;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .doc-kicker {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    h1 { margin: 0; font-size: 21px; font-weight: 700; color: #0f172a; }
+    .doc-sub { margin: 4px 0 0 0; color: var(--muted); font-size: 12px; }
+    .doc-stamp { text-align: right; font-size: 11px; color: var(--muted); white-space: nowrap; }
+    h2 {
+      margin: 26px 0 10px 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+      page-break-after: avoid;
+    }
+    h3 {
+      margin: 16px 0 6px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      page-break-after: avoid;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px 0 14px 0;
+    }
+    .kpi {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 5px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi-val { font-size: 15.5px; font-weight: 700; color: #0f172a; margin-top: 3px; }
+    .kpi-val.small-val { font-size: 12px; }
+    .crit-text { color: var(--crit-fg); }
+    .warn-text { color: var(--warn-fg); }
+    .meta-note { margin: 6px 0 10px 0; color: #334155; font-size: 12px; }
+    .alert-crit {
+      background: var(--crit-bg);
+      color: var(--crit-fg);
+      border: 1px solid #fca5a5;
+      padding: 8px 12px;
+      border-radius: 5px;
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 14px 0;
+      font-size: 11.5px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; white-space: nowrap; }
+    .sub { font-size: 10.5px; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-crit { background: var(--crit-bg); color: var(--crit-fg); }
+    .badge-info { background: var(--info-bg); color: var(--info-fg); }
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 10px 12px;
+      margin: 10px 0 14px 0;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .chart-title { font-size: 11.5px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    details.compact-details summary { cursor: pointer; font-weight: 600; color: var(--accent); margin: 6px 0; }
+    footer.doc-footer {
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; font-size: 10.5px; }
+      .toolbar { display: none !important; }
+      .page { box-shadow: none; max-width: 100%; padding: 0; border-radius: 0; }
+      .kpi-grid { gap: 6px; }
+      table { font-size: 10px; }
+      th, td { padding: 3.5px 5px; }
+      tr { page-break-inside: avoid; }
+      h2 { page-break-after: avoid; margin-top: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-meta">IEC Power System &amp; SIPROTEC 5 Engineering Report &nbsp;|&nbsp; IEEE 9-Bus (IEC 220 kV / 50 Hz)</div>
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <div class="page">
+    <header class="doc-header">
+      <div>
+        <div class="doc-kicker">IEC 60038 / 60909 / 60076 / 62271 / 61869 / 60287 / 60255 / 61850</div>
+        <h1>Power System &amp; Protection Engineering Report</h1>
+        <p class="doc-sub">IEEE 9-Bus (IEC 220 kV / 50 Hz) — WSCC 9-Bus Transmission Benchmark adapted to IEC 60038 220 kV, 50 Hz with SIPROTEC 5 substation automation.</p>
+      </div>
+      <div class="doc-stamp">
+        <div><strong>Generated:</strong> 2026-12-21 20:19:50 UTC</div>
+        <div><strong>Network ID:</strong> ieee9_iec | <strong>Base:</strong> 100.0 MVA</div>
+        <div><strong>Nominal / Live Freq:</strong> 50.0 Hz / 50.00 Hz</div>
+      </div>
+    </header>
+
+    
+
+    <h2>1. Executive Summary</h2>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Generation</div>
+        <div class="kpi-val">319.64 MW</div>
+        <div class="sub">22.84 Mvar</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total Load Demand</div>
+        <div class="kpi-val">315.00 MW</div>
+        <div class="sub">115.00 Mvar</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Active Power Losses</div>
+        <div class="kpi-val">4.641 MW</div>
+        <div class="sub">1.45% of generation</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Bus Voltage Envelope</div>
+        <div class="kpi-val">0.9956 – 1.0400 pu</div>
+        <div class="sub">Solver: Newton-Raphson (Full Polar)</div>
+      </div>
+    </div>
+    <p class="meta-note">
+      <strong>Compliance Summary:</strong>
+      IEC 60038 Voltage: <strong>9/9</strong> PASS &nbsp;|&nbsp;
+      IEC 62271 Switchgear: <strong>12/12</strong> PASS &nbsp;|&nbsp;
+      IEC 60287 Conductors: <strong>6/6</strong> PASS &nbsp;|&nbsp;
+      SIPROTEC 5 IEDs: <strong>12</strong> configured &nbsp;|&nbsp;
+      Unacked Alarms: <strong>0</strong>
+    </p>
+
+    <h2>2. Network Parameters &amp; IEC Adaptation</h2>
+    <h3>2.1 Bus Schedule &amp; Live Power Flow Operating Point</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Bus</th><th>Name</th><th>Type</th><th class="num">Un (kV)</th><th>Load Class</th>
+          <th class="num">P Load (MW)</th><th class="num">Q Load (Mvar)</th><th class="num">cos φ</th>
+          <th>Shunt Cap (Mvar)</th><th class="num">V (pu)</th><th class="num">Angle</th><th>State</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><strong>B1</strong></td><td>G1-Slack</td><td>SLACK</td><td class='num'>15.75</td><td>mixed</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.936</td><td>—</td><td class='num'>1.0400</td><td class='num'>0.00°</td><td><span class="badge badge-ok">OK</span></td></tr><tr><td><strong>B2</strong></td><td>G2-PV</td><td>PV</td><td class='num'>18.00</td><td>mixed</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.999</td><td>—</td><td class='num'>1.0250</td><td class='num'>9.28°</td><td><span class="badge badge-ok">OK</span></td></tr><tr><td><strong>B3</strong></td><td>G3-PV</td><td>PV</td><td class='num'>11.00</td><td>mixed</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>0.992</td><td>—</td><td class='num'>1.0250</td><td class='num'>4.66°</td><td><span class="badge badge-ok">OK</span></td></tr><tr><td><strong>B4</strong></td><td>SS-4 HV</td><td>PQ</td><td class='num'>220.00</td><td>mixed</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>1.000</td><td>—</td><td class='num'>1.0258</td><td class='num'>-2.22°</td><td><span class="badge badge-ok">OK</span></td></tr><tr><td><strong>B5</strong></td><td>SS-5 Load A</td><td>PQ</td><td class='num'>220.00</td><td>industrial</td><td class='num'>125.000</td><td class='num'>50.000</td><td class='num'>0.928</td><td>25.00 (OFF)</td><td class='num'>0.9956</td><td class='num'>-3.99°</td><td><span class="badge badge-ok">OK</span></td></tr><tr><td><strong>B6</strong></td><td>SS-6 Load B</td><td>PQ</td><td class='num'>220.00</td><td>residential</td><td class='num'>90.000</td><td class='num'>30.000</td><td class='num'>0.949</td><td>15.00 (OFF)</td><td class='num'>1.0127</td><td class='num'>-3.69°</td><td><span class="badge badge-ok">OK</span></td></tr><tr><td><strong>B7</strong></td><td>SS-7 HV</td><td>PQ</td><td class='num'>220.00</td><td>mixed</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>1.000</td><td>—</td><td class='num'>1.0258</td><td class='num'>3.72°</td><td><span class="badge badge-ok">OK</span></td></tr><tr><td><strong>B8</strong></td><td>SS-8 Load C</td><td>PQ</td><td class='num'>220.00</td><td>commercial</td><td class='num'>100.000</td><td class='num'>35.000</td><td class='num'>0.944</td><td>20.00 (OFF)</td><td class='num'>1.0159</td><td class='num'>0.73°</td><td><span class="badge badge-ok">OK</span></td></tr><tr><td><strong>B9</strong></td><td>SS-9 HV</td><td>PQ</td><td class='num'>220.00</td><td>mixed</td><td class='num'>0.000</td><td class='num'>0.000</td><td class='num'>1.000</td><td>—</td><td class='num'>1.0324</td><td class='num'>1.97°</td><td><span class="badge badge-ok">OK</span></td></tr></tbody>
+    </table>
+
+    <h3>2.2 Branch, Transformer &amp; Tie-Switch Schedule</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Branch</th><th>Name</th><th>From → To</th><th>Type</th>
+          <th class="num">R (pu)</th><th class="num">X (pu)</th><th class="num">S_n (MVA)</th>
+          <th class="num">P (MW)</th><th class="num">Q (Mvar)</th><th class="num">Loss (MW)</th>
+          <th class="num">Loading</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><strong>T1</strong></td><td>TX-1 (15.75/220 kV)</td><td>B1 → B4</td><td>TX (OLTC)</td><td class='num'>0.0000</td><td class='num'>0.0576</td><td class='num'>250.0</td><td class='num'>71.641</td><td class='num'>27.046</td><td class='num'>-0.0000</td><td class='num'>30.6%</td><td><span class="badge badge-ok">CLOSED</span></td></tr><tr><td><strong>T2</strong></td><td>TX-2 (18/220 kV)</td><td>B2 → B7</td><td>TX (OLTC)</td><td class='num'>0.0000</td><td class='num'>0.0625</td><td class='num'>200.0</td><td class='num'>163.000</td><td class='num'>6.654</td><td class='num'>0.0000</td><td class='num'>81.6%</td><td><span class="badge badge-ok">CLOSED</span></td></tr><tr><td><strong>T3</strong></td><td>TX-3 (11/220 kV)</td><td>B3 → B9</td><td>TX (OLTC)</td><td class='num'>0.0000</td><td class='num'>0.0586</td><td class='num'>150.0</td><td class='num'>85.000</td><td class='num'>-10.860</td><td class='num'>-0.0000</td><td class='num'>57.5%</td><td><span class="badge badge-ok">CLOSED</span></td></tr><tr><td><strong>L4-5</strong></td><td>OHL 4-5 (220 kV)</td><td>B4 → B5</td><td>Line/Cable</td><td class='num'>0.0100</td><td class='num'>0.0850</td><td class='num'>250.0</td><td class='num'>40.937</td><td class='num'>22.893</td><td class='num'>0.2575</td><td class='num'>22.5%</td><td><span class="badge badge-ok">CLOSED</span></td></tr><tr><td><strong>L4-6</strong></td><td>OHL 4-6 (220 kV)</td><td>B4 → B6</td><td>Line/Cable</td><td class='num'>0.0170</td><td class='num'>0.0920</td><td class='num'>250.0</td><td class='num'>30.704</td><td class='num'>1.030</td><td class='num'>0.1664</td><td class='num'>13.9%</td><td><span class="badge badge-ok">CLOSED</span></td></tr><tr><td><strong>L5-7</strong></td><td>OHL 5-7 (220 kV)</td><td>B5 → B7</td><td>Line/Cable</td><td class='num'>0.0320</td><td class='num'>0.1610</td><td class='num'>250.0</td><td class='num'>-84.320</td><td class='num'>-11.313</td><td class='num'>2.3000</td><td class='num'>34.8%</td><td><span class="badge badge-ok">CLOSED</span></td></tr><tr><td><strong>L6-9</strong></td><td>OHL 6-9 (220 kV)</td><td>B6 → B9</td><td>Line/Cable</td><td class='num'>0.0390</td><td class='num'>0.1700</td><td class='num'>250.0</td><td class='num'>-59.463</td><td class='num'>-13.457</td><td class='num'>1.3538</td><td class='num'>25.4%</td><td><span class="badge badge-ok">CLOSED</span></td></tr><tr><td><strong>L7-8</strong></td><td>OHL 7-8 (220 kV)</td><td>B7 → B8</td><td>Line/Cable</td><td class='num'>0.0085</td><td class='num'>0.0720</td><td class='num'>250.0</td><td class='num'>76.380</td><td class='num'>-0.797</td><td class='num'>0.4753</td><td class='num'>30.7%</td><td><span class="badge badge-ok">CLOSED</span></td></tr><tr><td><strong>L8-9</strong></td><td>OHL 8-9 (220 kV)</td><td>B8 → B9</td><td>Line/Cable</td><td class='num'>0.0119</td><td class='num'>0.1008</td><td class='num'>250.0</td><td class='num'>-24.095</td><td class='num'>-24.296</td><td class='num'>0.0880</td><td class='num'>13.7%</td><td><span class="badge badge-ok">CLOSED</span></td></tr></tbody>
+    </table>
+
+    <h2>3. Load Selection &amp; 24-Hour QSTS Summary</h2>
+    
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Daily Energy Served</div><div class="kpi-val">6539.40 MWh</div></div>
+          <div class="kpi"><div class="kpi-label">Daily Network Losses</div><div class="kpi-val">124.569 MWh (1.91%)</div></div>
+          <div class="kpi"><div class="kpi-label">Peak Demand / Hour</div><div class="kpi-val">352.80 MW @ 17:00</div></div>
+          <div class="kpi"><div class="kpi-label">Min Voltage / Hour</div><div class="kpi-val">0.9871 p.u. @ 17:00</div></div>
+        </div>
+        <p class="meta-note">Profile: <strong>mixed</strong> &nbsp;|&nbsp; ZIP Model: <strong>constant_pq</strong> &nbsp;|&nbsp; Auto Shunt Cap Control: <strong>DISABLED</strong> &nbsp;|&nbsp; Cap Switching Events: <strong>0</strong></p>
+        
+    <div class="chart-box">
+      <div class="chart-title">24-Hour QSTS Load Demand (MW, Left Axis) &amp; Minimum Bus Voltage (p.u., Right Axis)</div>
+      <svg viewBox="0 0 760 210" width="100%" height="210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="54" y="20" width="652" height="158" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <line x1="54.0" y1="20" x2="54.0" y2="178" stroke="#e2e8f0" stroke-width="1"/><text x="54.0" y="200" text-anchor="middle" font-size="10" fill="#475569">00:00</text><line x1="167.4" y1="20" x2="167.4" y2="178" stroke="#e2e8f0" stroke-width="1"/><text x="167.4" y="200" text-anchor="middle" font-size="10" fill="#475569">04:00</text><line x1="280.8" y1="20" x2="280.8" y2="178" stroke="#e2e8f0" stroke-width="1"/><text x="280.8" y="200" text-anchor="middle" font-size="10" fill="#475569">08:00</text><line x1="394.2" y1="20" x2="394.2" y2="178" stroke="#e2e8f0" stroke-width="1"/><text x="394.2" y="200" text-anchor="middle" font-size="10" fill="#475569">12:00</text><line x1="507.6" y1="20" x2="507.6" y2="178" stroke="#e2e8f0" stroke-width="1"/><text x="507.6" y="200" text-anchor="middle" font-size="10" fill="#475569">16:00</text><line x1="621.0" y1="20" x2="621.0" y2="178" stroke="#e2e8f0" stroke-width="1"/><text x="621.0" y="200" text-anchor="middle" font-size="10" fill="#475569">20:00</text><line x1="706.0" y1="20" x2="706.0" y2="178" stroke="#e2e8f0" stroke-width="1"/><text x="706.0" y="200" text-anchor="middle" font-size="10" fill="#475569">23:00</text>
+        <line x1="54" y1="116.6" x2="706" y2="116.6" stroke="#dc2626" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="702" y="112.6" text-anchor="end" font-size="9" fill="#dc2626">0.95 p.u. Limit</text>
+        <polygon points="54.0,178.0 54.0,150.4 82.3,159.2 110.7,163.6 139.0,165.8 167.4,159.2 195.7,143.7 224.1,115.0 252.4,92.9 280.8,75.2 309.1,66.3 337.5,61.9 365.8,66.3 394.2,77.4 422.5,73.0 450.9,64.1 479.2,57.5 507.6,48.7 535.9,39.8 564.3,44.2 592.6,55.3 621.0,75.2 649.3,97.3 677.7,119.4 706.0,137.1 706.0,178.0" fill="#0284c7" fill-opacity="0.14"/>
+        <polyline points="54.0,150.4 82.3,159.2 110.7,163.6 139.0,165.8 167.4,159.2 195.7,143.7 224.1,115.0 252.4,92.9 280.8,75.2 309.1,66.3 337.5,61.9 365.8,66.3 394.2,77.4 422.5,73.0 450.9,64.1 479.2,57.5 507.6,48.7 535.9,39.8 564.3,44.2 592.6,55.3 621.0,75.2 649.3,97.3 677.7,119.4 706.0,137.1" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+        <polyline points="54.0,58.9 82.3,57.5 110.7,56.8 139.0,56.5 167.4,57.5 195.7,59.9 224.1,65.2 252.4,70.0 280.8,74.2 309.1,76.5 337.5,77.7 365.8,76.5 394.2,73.7 422.5,74.8 450.9,77.1 479.2,78.9 507.6,81.4 535.9,84.0 564.3,82.7 592.6,79.5 621.0,74.2 649.3,69.0 677.7,64.4 706.0,61.1" fill="none" stroke="#d97706" stroke-width="2.0"/>
+        <text x="48" y="28" text-anchor="end" font-size="9.5" fill="#0369a1">381.0 MW</text>
+        <text x="48" y="178" text-anchor="end" font-size="9.5" fill="#0369a1">155.9 MW</text>
+        <text x="712" y="28" text-anchor="start" font-size="9.5" fill="#b45309">1.06 pu</text>
+        <text x="712" y="178" text-anchor="start" font-size="9.5" fill="#b45309">0.88 pu</text>
+      </svg>
+    </div>
+    
+        <details class="compact-details" open>
+          <summary>24-Hour Quasi-Static Time-Series (QSTS) Schedule</summary>
+          <table>
+            <thead><tr><th>Hour</th><th class="num">Mult</th><th class="num">Gen (MW)</th><th class="num">Load (MW)</th><th class="num">Loss (MW)</th><th class="num">V min (pu)</th><th class="num">V max (pu)</th><th class="num">Caps ON</th></tr></thead>
+            <tbody><tr><td>00:00</td><td class='num'>0.62×</td><td class='num'>201.414</td><td class='num'>195.300</td><td class='num'>6.1138</td><td class='num'>1.0157</td><td class='num'>1.0407</td><td class='num'>0</td></tr><tr><td>01:00</td><td class='num'>0.58×</td><td class='num'>189.107</td><td class='num'>182.700</td><td class='num'>6.4073</td><td class='num'>1.0173</td><td class='num'>1.0413</td><td class='num'>0</td></tr><tr><td>02:00</td><td class='num'>0.56×</td><td class='num'>182.964</td><td class='num'>176.400</td><td class='num'>6.5635</td><td class='num'>1.0180</td><td class='num'>1.0417</td><td class='num'>0</td></tr><tr><td>03:00</td><td class='num'>0.55×</td><td class='num'>179.894</td><td class='num'>173.250</td><td class='num'>6.6440</td><td class='num'>1.0184</td><td class='num'>1.0419</td><td class='num'>0</td></tr><tr><td>04:00</td><td class='num'>0.58×</td><td class='num'>189.107</td><td class='num'>182.700</td><td class='num'>6.4073</td><td class='num'>1.0173</td><td class='num'>1.0413</td><td class='num'>0</td></tr><tr><td>05:00</td><td class='num'>0.65×</td><td class='num'>210.660</td><td class='num'>204.750</td><td class='num'>5.9104</td><td class='num'>1.0145</td><td class='num'>1.0401</td><td class='num'>0</td></tr><tr><td>06:00</td><td class='num'>0.78×</td><td class='num'>250.897</td><td class='num'>245.700</td><td class='num'>5.1971</td><td class='num'>1.0085</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>07:00</td><td class='num'>0.88×</td><td class='num'>282.040</td><td class='num'>277.200</td><td class='num'>4.8397</td><td class='num'>1.0031</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>08:00</td><td class='num'>0.96×</td><td class='num'>307.079</td><td class='num'>302.400</td><td class='num'>4.6785</td><td class='num'>0.9982</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>09:00</td><td class='num'>1.00×</td><td class='num'>319.641</td><td class='num'>315.000</td><td class='num'>4.6410</td><td class='num'>0.9956</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>10:00</td><td class='num'>1.02×</td><td class='num'>325.933</td><td class='num'>321.300</td><td class='num'>4.6333</td><td class='num'>0.9943</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>11:00</td><td class='num'>1.00×</td><td class='num'>319.641</td><td class='num'>315.000</td><td class='num'>4.6410</td><td class='num'>0.9956</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>12:00</td><td class='num'>0.95×</td><td class='num'>303.942</td><td class='num'>299.250</td><td class='num'>4.6925</td><td class='num'>0.9989</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>13:00</td><td class='num'>0.97×</td><td class='num'>310.216</td><td class='num'>305.550</td><td class='num'>4.6664</td><td class='num'>0.9976</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>14:00</td><td class='num'>1.01×</td><td class='num'>322.786</td><td class='num'>318.150</td><td class='num'>4.6362</td><td class='num'>0.9950</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>15:00</td><td class='num'>1.04×</td><td class='num'>332.233</td><td class='num'>327.600</td><td class='num'>4.6331</td><td class='num'>0.9929</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>16:00</td><td class='num'>1.08×</td><td class='num'>344.855</td><td class='num'>340.200</td><td class='num'>4.6553</td><td class='num'>0.9901</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>17:00</td><td class='num'>1.12×</td><td class='num'>357.509</td><td class='num'>352.800</td><td class='num'>4.7087</td><td class='num'>0.9871</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>18:00</td><td class='num'>1.10×</td><td class='num'>351.178</td><td class='num'>346.500</td><td class='num'>4.6781</td><td class='num'>0.9886</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>19:00</td><td class='num'>1.05×</td><td class='num'>335.386</td><td class='num'>330.750</td><td class='num'>4.6358</td><td class='num'>0.9922</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>20:00</td><td class='num'>0.96×</td><td class='num'>307.079</td><td class='num'>302.400</td><td class='num'>4.6785</td><td class='num'>0.9982</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>21:00</td><td class='num'>0.86×</td><td class='num'>275.798</td><td class='num'>270.900</td><td class='num'>4.8975</td><td class='num'>1.0042</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>22:00</td><td class='num'>0.76×</td><td class='num'>244.689</td><td class='num'>239.400</td><td class='num'>5.2888</td><td class='num'>1.0095</td><td class='num'>1.0400</td><td class='num'>0</td></tr><tr><td>23:00</td><td class='num'>0.68×</td><td class='num'>219.921</td><td class='num'>214.200</td><td class='num'>5.7214</td><td class='num'>1.0132</td><td class='num'>1.0400</td><td class='num'>0</td></tr></tbody>
+          </table>
+        </details>
+        
+
+    <h2>4. Power Flow &amp; Benchmark Validation</h2>
+    
+        <p class="meta-note">Reference Source: <strong>Anderson &amp; Fouad (WSCC / IEEE 9-Bus Benchmark, 100 MVA Base)</strong> &nbsp;|&nbsp; Max Relative Error: <strong>0.022%</strong> &nbsp;|&nbsp; Overall: <span class="badge badge-ok">PASS</span></p>
+        <table>
+          <thead><tr><th>Metric</th><th>Unit</th><th class="num">Published Reference</th><th class="num">Computed</th><th class="num">Abs Error</th><th class="num">% Error</th><th>Status</th></tr></thead>
+          <tbody><tr><td><strong>Slack Generation (P_G1)</strong></td><td>MW</td><td class='num'>71.6400</td><td class='num'>71.6410</td><td class='num'>0.0010</td><td class='num'>0.001%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>Total Active Loss (P_loss)</strong></td><td>MW</td><td class='num'>4.6400</td><td class='num'>4.6410</td><td class='num'>0.0010</td><td class='num'>0.022%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>Bus 4 Voltage (V4)</strong></td><td>p.u.</td><td class='num'>1.0258</td><td class='num'>1.0258</td><td class='num'>0.0000</td><td class='num'>0.001%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>Bus 5 Voltage (V5)</strong></td><td>p.u.</td><td class='num'>0.9956</td><td class='num'>0.9956</td><td class='num'>0.0000</td><td class='num'>0.003%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>Bus 6 Voltage (V6)</strong></td><td>p.u.</td><td class='num'>1.0127</td><td class='num'>1.0127</td><td class='num'>0.0001</td><td class='num'>0.004%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>Bus 7 Voltage (V7)</strong></td><td>p.u.</td><td class='num'>1.0258</td><td class='num'>1.0258</td><td class='num'>0.0000</td><td class='num'>0.003%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>Bus 8 Voltage (V8)</strong></td><td>p.u.</td><td class='num'>1.0159</td><td class='num'>1.0159</td><td class='num'>0.0000</td><td class='num'>0.002%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>Bus 9 Voltage (V9)</strong></td><td>p.u.</td><td class='num'>1.0324</td><td class='num'>1.0324</td><td class='num'>0.0001</td><td class='num'>0.005%</td><td><span class="badge badge-ok">PASS</span></td></tr></tbody>
+        </table>
+        
+
+    <h2>5. N-1 Contingency Security Summary</h2>
+    
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Contingencies Tested</div><div class="kpi-val">9</div></div>
+          <div class="kpi"><div class="kpi-label">Critical Cases</div><div class="kpi-val crit-text">4</div></div>
+          <div class="kpi"><div class="kpi-label">Warning Cases</div><div class="kpi-val warn-text">2</div></div>
+          <div class="kpi"><div class="kpi-label">Worst Outage</div><div class="kpi-val small-val">T1 (Vmin=1.0400, MaxLoad=0.0%)</div></div>
+        </div>
+        <table>
+          <thead><tr><th>Outage Branch</th><th>Description</th><th>Converged</th><th>Islanded Buses</th><th class="num">Min V (pu)</th><th class="num">Max Loading</th><th class="num">Violations</th><th>Severity</th></tr></thead>
+          <tbody><tr><td><strong>T1</strong></td><td>TX-1 (15.75/220 kV)</td><td>Yes</td><td>B2, B3, B4, B5, B6, B7, B8, B9</td><td class='num'>1.0400</td><td class='num'>0.0%</td><td class='num'>V:0 / T:0</td><td><span class="badge badge-crit">CRITICAL</span></td></tr><tr><td><strong>T2</strong></td><td>TX-2 (18/220 kV)</td><td>Yes</td><td>B2</td><td class='num'>0.9925</td><td class='num'>95.4%</td><td class='num'>V:0 / T:0</td><td><span class="badge badge-crit">CRITICAL</span></td></tr><tr><td><strong>T3</strong></td><td>TX-3 (11/220 kV)</td><td>Yes</td><td>B3</td><td class='num'>0.9938</td><td class='num'>81.6%</td><td class='num'>V:0 / T:0</td><td><span class="badge badge-crit">CRITICAL</span></td></tr><tr><td><strong>L4-5</strong></td><td>OHL 4-5 (220 kV)</td><td>Yes</td><td>None</td><td class='num'>0.8379</td><td class='num'>88.8%</td><td class='num'>V:1 / T:0</td><td><span class="badge badge-crit">CRITICAL</span></td></tr><tr><td><strong>L5-7</strong></td><td>OHL 5-7 (220 kV)</td><td>Yes</td><td>None</td><td class='num'>0.9380</td><td class='num'>82.2%</td><td class='num'>V:1 / T:0</td><td><span class="badge badge-warn">WARNING</span></td></tr><tr><td><strong>L4-6</strong></td><td>OHL 4-6 (220 kV)</td><td>Yes</td><td>None</td><td class='num'>0.9418</td><td class='num'>81.7%</td><td class='num'>V:1 / T:0</td><td><span class="badge badge-warn">WARNING</span></td></tr><tr><td><strong>L8-9</strong></td><td>OHL 8-9 (220 kV)</td><td>Yes</td><td>None</td><td class='num'>0.9778</td><td class='num'>83.2%</td><td class='num'>V:0 / T:0</td><td><span class="badge badge-ok">OK</span></td></tr><tr><td><strong>L6-9</strong></td><td>OHL 6-9 (220 kV)</td><td>Yes</td><td>None</td><td class='num'>0.9639</td><td class='num'>82.3%</td><td class='num'>V:0 / T:0</td><td><span class="badge badge-ok">OK</span></td></tr><tr><td><strong>L7-8</strong></td><td>OHL 7-8 (220 kV)</td><td>Yes</td><td>None</td><td class='num'>0.9690</td><td class='num'>82.0%</td><td class='num'>V:0 / T:0</td><td><span class="badge badge-ok">OK</span></td></tr></tbody>
+        </table>
+        
+
+    <h2>6. IEC Standards Engineering Schedules</h2>
+    <h3>6.1 IEC 60909-0 Short-Circuit Study (Mode: MIN, c = 1.00, t_k = 0.50 s)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Bus</th><th class="num">Un (kV)</th><th class="num">Ik''3 (kA)</th><th class="num">ip (kA)</th>
+          <th class="num">Ib (kA)</th><th class="num">Ith (kA)</th><th class="num">Ik''1 (kA)</th>
+          <th class="num">Ik''2 (kA)</th><th class="num">Ik''2E (kA)</th><th class="num">Sk'' (MVA)</th><th class="num">κ</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><strong>B1</strong> G1-Slack</td><td class='num'>15.75</td><td class='num'>72.864</td><td class='num'>190.192</td><td class='num'>67.035</td><td class='num'>69.073</td><td class='num'>84.110</td><td class='num'>63.102</td><td class='num'>99.446</td><td class='num'>1987.7</td><td class='num'>1.846</td></tr><tr><td><strong>B2</strong> G2-PV</td><td class='num'>18.00</td><td class='num'>39.507</td><td class='num'>103.898</td><td class='num'>36.346</td><td class='num'>38.212</td><td class='num'>45.265</td><td class='num'>34.214</td><td class='num'>52.977</td><td class='num'>1231.7</td><td class='num'>1.860</td></tr><tr><td><strong>B3</strong> G3-PV</td><td class='num'>11.00</td><td class='num'>50.781</td><td class='num'>132.511</td><td class='num'>46.719</td><td class='num'>48.303</td><td class='num'>56.841</td><td class='num'>43.978</td><td class='num'>64.532</td><td class='num'>967.5</td><td class='num'>1.845</td></tr><tr><td><strong>B4</strong> SS-4 HV</td><td class='num'>220.00</td><td class='num'>3.342</td><td class='num'>8.732</td><td class='num'>3.075</td><td class='num'>3.372</td><td class='num'>3.791</td><td class='num'>2.894</td><td class='num'>4.379</td><td class='num'>1273.5</td><td class='num'>1.848</td></tr><tr><td><strong>B5</strong> SS-5 Load A</td><td class='num'>220.00</td><td class='num'>2.256</td><td class='num'>5.636</td><td class='num'>2.076</td><td class='num'>2.340</td><td class='num'>1.829</td><td class='num'>1.954</td><td class='num'>1.537</td><td class='num'>859.8</td><td class='num'>1.766</td></tr><tr><td><strong>B6</strong> SS-6 Load B</td><td class='num'>220.00</td><td class='num'>2.139</td><td class='num'>5.173</td><td class='num'>1.968</td><td class='num'>2.201</td><td class='num'>1.727</td><td class='num'>1.853</td><td class='num'>1.448</td><td class='num'>815.2</td><td class='num'>1.710</td></tr><tr><td><strong>B7</strong> SS-7 HV</td><td class='num'>220.00</td><td class='num'>2.825</td><td class='num'>7.336</td><td class='num'>2.599</td><td class='num'>2.979</td><td class='num'>3.301</td><td class='num'>2.447</td><td class='num'>3.970</td><td class='num'>1076.6</td><td class='num'>1.836</td></tr><tr><td><strong>B8</strong> SS-8 Load C</td><td class='num'>220.00</td><td class='num'>2.275</td><td class='num'>5.789</td><td class='num'>2.093</td><td class='num'>2.374</td><td class='num'>2.037</td><td class='num'>1.970</td><td class='num'>1.845</td><td class='num'>866.8</td><td class='num'>1.799</td></tr><tr><td><strong>B9</strong> SS-9 HV</td><td class='num'>220.00</td><td class='num'>2.536</td><td class='num'>6.469</td><td class='num'>2.333</td><td class='num'>2.649</td><td class='num'>3.062</td><td class='num'>2.196</td><td class='num'>3.864</td><td class='num'>966.2</td><td class='num'>1.804</td></tr></tbody>
+    </table>
+
+    <h3>6.2 IEC 60038 Voltage Tolerance Compliance</h3>
+    <table>
+      <thead>
+        <tr><th>Bus</th><th>Name</th><th class="num">Un (kV)</th><th class="num">V (pu)</th><th class="num">V (kV)</th><th class="num">Limits (pu)</th><th class="num">Deviation</th><th>Status</th></tr>
+      </thead>
+      <tbody><tr><td><strong>B1</strong></td><td>G1-Slack</td><td class='num'>15.75</td><td class='num'>1.0400</td><td class='num'>16.38</td><td class='num'>0.95 – 1.05</td><td class='num'>4.00%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>B2</strong></td><td>G2-PV</td><td class='num'>18.00</td><td class='num'>1.0250</td><td class='num'>18.45</td><td class='num'>0.95 – 1.05</td><td class='num'>2.50%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>B3</strong></td><td>G3-PV</td><td class='num'>11.00</td><td class='num'>1.0250</td><td class='num'>11.27</td><td class='num'>0.95 – 1.05</td><td class='num'>2.50%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>B4</strong></td><td>SS-4 HV</td><td class='num'>220.00</td><td class='num'>1.0258</td><td class='num'>225.67</td><td class='num'>0.95 – 1.05</td><td class='num'>2.58%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>B5</strong></td><td>SS-5 Load A</td><td class='num'>220.00</td><td class='num'>0.9956</td><td class='num'>219.04</td><td class='num'>0.95 – 1.05</td><td class='num'>-0.44%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>B6</strong></td><td>SS-6 Load B</td><td class='num'>220.00</td><td class='num'>1.0127</td><td class='num'>222.78</td><td class='num'>0.95 – 1.05</td><td class='num'>1.27%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>B7</strong></td><td>SS-7 HV</td><td class='num'>220.00</td><td class='num'>1.0258</td><td class='num'>225.67</td><td class='num'>0.95 – 1.05</td><td class='num'>2.58%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>B8</strong></td><td>SS-8 Load C</td><td class='num'>220.00</td><td class='num'>1.0159</td><td class='num'>223.49</td><td class='num'>0.95 – 1.05</td><td class='num'>1.59%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>B9</strong></td><td>SS-9 HV</td><td class='num'>220.00</td><td class='num'>1.0324</td><td class='num'>227.12</td><td class='num'>0.95 – 1.05</td><td class='num'>3.24%</td><td><span class="badge badge-ok">PASS</span></td></tr></tbody>
+    </table>
+
+    
+        <h3>6.3 IEC 60076 Power Transformer Schedule</h3>
+        <table>
+          <thead><tr><th>ID</th><th>Transformer</th><th class="num">Rated (MVA)</th><th>Voltage Ratio</th><th class="num">uk%</th><th>Vector Group</th><th class="num">Tap</th><th class="num">Loading</th><th>Status</th></tr></thead>
+          <tbody><tr><td><strong>T1</strong></td><td>TX-1 (15.75/220 kV)</td><td class='num'>250.0</td><td>15.75 / 220.0 kV</td><td class='num'>14.40%</td><td>YNd11</td><td class='num'>1.0000</td><td class='num'>76.58 (30.6%)</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>T2</strong></td><td>TX-2 (18/220 kV)</td><td class='num'>200.0</td><td>18.00 / 220.0 kV</td><td class='num'>12.50%</td><td>YNd11</td><td class='num'>1.0000</td><td class='num'>163.26 (81.6%)</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>T3</strong></td><td>TX-3 (11/220 kV)</td><td class='num'>150.0</td><td>11.00 / 220.0 kV</td><td class='num'>8.79%</td><td>YNd11</td><td class='num'>1.0000</td><td class='num'>86.31 (57.5%)</td><td><span class="badge badge-ok">PASS</span></td></tr></tbody>
+        </table>
+        
+
+    <h3>6.4 IEC 62271-100 Circuit Breaker Adequacy Schedule</h3>
+    <table>
+      <thead>
+        <tr><th>Breaker</th><th>Name</th><th class="num">Ur (kV)</th><th class="num">Ik''3 (kA)</th><th class="num">ip (kA)</th><th class="num">Isc Rated (kA)</th><th class="num">Ima Rated (kA)</th><th class="num">Margin</th><th>Status</th></tr>
+      </thead>
+      <tbody><tr><td><strong>CB_T1</strong></td><td>Q1 TX-1 HV</td><td class='num'>220.00</td><td class='num'>3.342</td><td class='num'>8.732</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>91.6%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_T2</strong></td><td>Q2 TX-2 HV</td><td class='num'>220.00</td><td class='num'>2.825</td><td class='num'>7.336</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>92.9%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_T3</strong></td><td>Q3 TX-3 HV</td><td class='num'>220.00</td><td class='num'>2.536</td><td class='num'>6.469</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>93.7%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_L45</strong></td><td>Q45 OHL 4-5</td><td class='num'>220.00</td><td class='num'>3.342</td><td class='num'>8.732</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>91.6%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_L46</strong></td><td>Q46 OHL 4-6</td><td class='num'>220.00</td><td class='num'>3.342</td><td class='num'>8.732</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>91.6%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_L57</strong></td><td>Q57 OHL 5-7</td><td class='num'>220.00</td><td class='num'>2.256</td><td class='num'>5.636</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>94.4%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_L69</strong></td><td>Q69 OHL 6-9</td><td class='num'>220.00</td><td class='num'>2.139</td><td class='num'>5.173</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>94.7%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_L78</strong></td><td>Q78 OHL 7-8</td><td class='num'>220.00</td><td class='num'>2.825</td><td class='num'>7.336</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>92.9%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_L89</strong></td><td>Q89 OHL 8-9</td><td class='num'>220.00</td><td class='num'>2.275</td><td class='num'>5.789</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>94.3%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_F5</strong></td><td>Q5 Feeder A</td><td class='num'>220.00</td><td class='num'>2.256</td><td class='num'>5.636</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>94.4%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_F6</strong></td><td>Q6 Feeder B</td><td class='num'>220.00</td><td class='num'>2.139</td><td class='num'>5.173</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>94.7%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>CB_F8</strong></td><td>Q8 Feeder C</td><td class='num'>220.00</td><td class='num'>2.275</td><td class='num'>5.789</td><td class='num'>40.0</td><td class='num'>100.0</td><td class='num'>94.3%</td><td><span class="badge badge-ok">PASS</span></td></tr></tbody>
+    </table>
+
+    <h3>6.5 IEC 61869 CT / VT Instrument Transformer Schedule</h3>
+    <table>
+      <thead>
+        <tr><th>Element</th><th>Name</th><th class="num">Un (kV)</th><th class="num">In (A)</th><th class="num">I_load (A)</th><th>CT Ratio</th><th>CT Accuracy</th><th>VT Ratio</th></tr>
+      </thead>
+      <tbody><tr><td><strong>T1</strong></td><td>TX-1 (15.75/220 kV)</td><td class='num'>220.00</td><td class='num'>656.1</td><td class='num'>2699.1</td><td><strong>4000/1 A</strong></td><td>5P20 (15 VA) / 0.2S (10 VA)</td><td>220 kV/√3 : 100 V/√3</td></tr><tr><td><strong>T2</strong></td><td>TX-2 (18/220 kV)</td><td class='num'>220.00</td><td class='num'>524.9</td><td class='num'>5105.0</td><td><strong>5000/1 A</strong></td><td>5P20 (15 VA) / 0.2S (10 VA)</td><td>220 kV/√3 : 100 V/√3</td></tr><tr><td><strong>T3</strong></td><td>TX-3 (11/220 kV)</td><td class='num'>220.00</td><td class='num'>393.6</td><td class='num'>4387.9</td><td><strong>5000/1 A</strong></td><td>5P20 (15 VA) / 0.2S (10 VA)</td><td>220 kV/√3 : 100 V/√3</td></tr><tr><td><strong>L4-5</strong></td><td>OHL 4-5 (220 kV)</td><td class='num'>220.00</td><td class='num'>656.1</td><td class='num'>120.0</td><td><strong>1000/1 A</strong></td><td>5P20 (15 VA) / 0.2S (10 VA)</td><td>220 kV/√3 : 100 V/√3</td></tr><tr><td><strong>L4-6</strong></td><td>OHL 4-6 (220 kV)</td><td class='num'>220.00</td><td class='num'>656.1</td><td class='num'>78.6</td><td><strong>1000/1 A</strong></td><td>5P20 (15 VA) / 0.2S (10 VA)</td><td>220 kV/√3 : 100 V/√3</td></tr><tr><td><strong>L5-7</strong></td><td>OHL 5-7 (220 kV)</td><td class='num'>220.00</td><td class='num'>656.1</td><td class='num'>224.2</td><td><strong>1000/1 A</strong></td><td>5P20 (15 VA) / 0.2S (10 VA)</td><td>220 kV/√3 : 100 V/√3</td></tr><tr><td><strong>L6-9</strong></td><td>OHL 6-9 (220 kV)</td><td class='num'>220.00</td><td class='num'>656.1</td><td class='num'>158.0</td><td><strong>1000/1 A</strong></td><td>5P20 (15 VA) / 0.2S (10 VA)</td><td>220 kV/√3 : 100 V/√3</td></tr><tr><td><strong>L7-8</strong></td><td>OHL 7-8 (220 kV)</td><td class='num'>220.00</td><td class='num'>656.1</td><td class='num'>195.4</td><td><strong>1000/1 A</strong></td><td>5P20 (15 VA) / 0.2S (10 VA)</td><td>220 kV/√3 : 100 V/√3</td></tr><tr><td><strong>L8-9</strong></td><td>OHL 8-9 (220 kV)</td><td class='num'>220.00</td><td class='num'>656.1</td><td class='num'>88.4</td><td><strong>1000/1 A</strong></td><td>5P20 (15 VA) / 0.2S (10 VA)</td><td>220 kV/√3 : 100 V/√3</td></tr></tbody>
+    </table>
+
+    
+        <h3>6.6 IEC 60287 / 60364 Conductor &amp; Cable Sizing Schedule</h3>
+        <table>
+          <thead><tr><th>Branch</th><th>Name</th><th class="num">Un (kV)</th><th>Conductor / Cable</th><th class="num">Iz (A)</th><th class="num">Ib (A)</th><th class="num">S_min (mm²)</th><th class="num">Selected (mm²)</th><th class="num">ΔV %</th><th>Status</th></tr></thead>
+          <tbody><tr><td><strong>L4-5</strong></td><td>OHL 4-5 (220 kV)</td><td class='num'>220.00</td><td>2x240 mm² ACSR (Twin)</td><td class='num'>1290.0</td><td class='num'>120.0</td><td class='num'>25.4</td><td class='num'>480</td><td class='num'>3.02%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>L4-6</strong></td><td>OHL 4-6 (220 kV)</td><td class='num'>220.00</td><td>2x240 mm² ACSR (Twin)</td><td class='num'>1290.0</td><td class='num'>78.6</td><td class='num'>25.4</td><td class='num'>480</td><td class='num'>1.31%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>L5-7</strong></td><td>OHL 5-7 (220 kV)</td><td class='num'>220.00</td><td>2x240 mm² ACSR (Twin)</td><td class='num'>1290.0</td><td class='num'>224.2</td><td class='num'>22.4</td><td class='num'>480</td><td class='num'>3.01%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>L6-9</strong></td><td>OHL 6-9 (220 kV)</td><td class='num'>220.00</td><td>2x240 mm² ACSR (Twin)</td><td class='num'>1290.0</td><td class='num'>158.0</td><td class='num'>19.9</td><td class='num'>480</td><td class='num'>1.97%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>L7-8</strong></td><td>OHL 7-8 (220 kV)</td><td class='num'>220.00</td><td>2x240 mm² ACSR (Twin)</td><td class='num'>1290.0</td><td class='num'>195.4</td><td class='num'>22.4</td><td class='num'>480</td><td class='num'>0.99%</td><td><span class="badge badge-ok">PASS</span></td></tr><tr><td><strong>L8-9</strong></td><td>OHL 8-9 (220 kV)</td><td class='num'>220.00</td><td>2x240 mm² ACSR (Twin)</td><td class='num'>1290.0</td><td class='num'>88.4</td><td class='num'>19.9</td><td class='num'>480</td><td class='num'>1.65%</td><td><span class="badge badge-ok">PASS</span></td></tr></tbody>
+        </table>
+        
+    <p class='meta-note'><strong>IEC 60255-151 Coordination:</strong> Path <strong>path_a</strong> &nbsp;|&nbsp; CTI @ 2256 A = <strong>1.059 s</strong> <span class="badge badge-ok">PASS</span> &nbsp;|&nbsp; Ik_min = 1663 A, Ik_max = 2256 A</p>
+
+    <h2>7. SIPROTEC 5 IED Settings Schedule</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>IED ID</th><th>Model</th><th>Bay</th><th>Protected Element</th><th>CT / IEC 61850</th>
+          <th>ANSI Functions</th><th class="num">51 IDMT Settings</th><th>21 Distance Zones</th>
+          <th>87 Diff</th><th>79 / 50BF</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><strong>IED_T1</strong></td><td>7UT85</td><td>Bay T1 (15.75/220 kV)</td><td>T1 (CB_T1)</td><td>800/1 A<br/><span class='sub'>10.16.1.11 | 0x0011</span></td><td>87T, 50/51, 50BF, 86</td><td class='num'>800 A / TMS 0.42 (VI)</td><td>Z1:85% / Z2:120% / Z3:150%</td><td>0.30 pu</td><td>79:OFF / 50BF:ON</td></tr><tr><td><strong>IED_T2</strong></td><td>7UT85</td><td>Bay T2 (18/220 kV)</td><td>T2 (CB_T2)</td><td>800/1 A<br/><span class='sub'>10.16.1.12 | 0x0012</span></td><td>87T, 50/51, 50BF, 86</td><td class='num'>700 A / TMS 0.40 (VI)</td><td>Z1:85% / Z2:120% / Z3:150%</td><td>0.30 pu</td><td>79:OFF / 50BF:ON</td></tr><tr><td><strong>IED_T3</strong></td><td>7UT85</td><td>Bay T3 (11/220 kV)</td><td>T3 (CB_T3)</td><td>600/1 A<br/><span class='sub'>10.16.1.13 | 0x0013</span></td><td>87T, 50/51, 50BF, 86</td><td class='num'>550 A / TMS 0.38 (VI)</td><td>Z1:85% / Z2:120% / Z3:150%</td><td>0.30 pu</td><td>79:OFF / 50BF:ON</td></tr><tr><td><strong>IED_L45</strong></td><td>7SA87</td><td>Bay L4-5 (220 kV)</td><td>L4-5 (CB_L45)</td><td>800/1 A<br/><span class='sub'>10.16.1.21 | 0x0021</span></td><td>21, 67/50/51, 79, 50BF, 86</td><td class='num'>750 A / TMS 0.25 (SI)</td><td>Z1:80% / Z2:120% / Z3:160%</td><td>—</td><td>79:ON / 50BF:ON</td></tr><tr><td><strong>IED_L46</strong></td><td>7SA87</td><td>Bay L4-6 (220 kV)</td><td>L4-6 (CB_L46)</td><td>800/1 A<br/><span class='sub'>10.16.1.22 | 0x0022</span></td><td>21, 67/50/51, 79, 50BF, 86</td><td class='num'>750 A / TMS 0.25 (SI)</td><td>Z1:80% / Z2:120% / Z3:160%</td><td>—</td><td>79:ON / 50BF:ON</td></tr><tr><td><strong>IED_L57</strong></td><td>7SL87</td><td>Bay L5-7 (220 kV)</td><td>L5-7 (CB_L57)</td><td>800/1 A<br/><span class='sub'>10.16.1.23 | 0x0023</span></td><td>87L, 21, 50/51, 79, 50BF</td><td class='num'>750 A / TMS 0.25 (SI)</td><td>Z1:80% / Z2:120% / Z3:160%</td><td>0.25 pu</td><td>79:ON / 50BF:ON</td></tr><tr><td><strong>IED_L69</strong></td><td>7SL87</td><td>Bay L6-9 (220 kV)</td><td>L6-9 (CB_L69)</td><td>800/1 A<br/><span class='sub'>10.16.1.24 | 0x0024</span></td><td>87L, 21, 50/51, 79, 50BF</td><td class='num'>750 A / TMS 0.25 (SI)</td><td>Z1:80% / Z2:120% / Z3:160%</td><td>0.25 pu</td><td>79:ON / 50BF:ON</td></tr><tr><td><strong>IED_L78</strong></td><td>7SA87</td><td>Bay L7-8 (220 kV)</td><td>L7-8 (CB_L78)</td><td>800/1 A<br/><span class='sub'>10.16.1.25 | 0x0025</span></td><td>21, 67/50/51, 79, 50BF, 86</td><td class='num'>750 A / TMS 0.25 (SI)</td><td>Z1:80% / Z2:120% / Z3:160%</td><td>—</td><td>79:ON / 50BF:ON</td></tr><tr><td><strong>IED_L89</strong></td><td>7SA87</td><td>Bay L8-9 (220 kV)</td><td>L8-9 (CB_L89)</td><td>800/1 A<br/><span class='sub'>10.16.1.26 | 0x0026</span></td><td>21, 67/50/51, 79, 50BF, 86</td><td class='num'>750 A / TMS 0.25 (SI)</td><td>Z1:80% / Z2:120% / Z3:160%</td><td>—</td><td>79:ON / 50BF:ON</td></tr><tr><td><strong>IED_F5</strong></td><td>7SJ85</td><td>SS-5 Feeder A</td><td>5 (CB_F5)</td><td>600/1 A<br/><span class='sub'>10.16.1.31 | 0x0031</span></td><td>50/51, 50N/51N, 79, 50BF</td><td class='num'>450 A / TMS 0.12 (SI)</td><td>—</td><td>—</td><td>79:ON / 50BF:ON</td></tr><tr><td><strong>IED_F6</strong></td><td>7SJ85</td><td>SS-6 Feeder B</td><td>6 (CB_F6)</td><td>400/1 A<br/><span class='sub'>10.16.1.32 | 0x0032</span></td><td>50/51, 50N/51N, 79, 50BF</td><td class='num'>360 A / TMS 0.12 (SI)</td><td>—</td><td>—</td><td>79:ON / 50BF:ON</td></tr><tr><td><strong>IED_F8</strong></td><td>7SJ85</td><td>SS-8 Feeder C</td><td>8 (CB_F8)</td><td>400/1 A<br/><span class='sub'>10.16.1.33 | 0x0033</span></td><td>50/51, 50N/51N, 79, 50BF</td><td class='num'>380 A / TMS 0.12 (SI)</td><td>—</td><td>—</td><td>79:ON / 50BF:ON</td></tr></tbody>
+    </table>
+
+    <h2>8. Recent Sequence of Events (SOE) &amp; Fault Log</h2>
+    <p class="meta-note">Total Alarms Recorded: <strong>0</strong> (Unacknowledged: <strong>0</strong>) &nbsp;|&nbsp; Showing latest 1 SOE entries.</p>
+    <table>
+      <thead>
+        <tr><th>Time (UTC)</th><th>Source</th><th>Severity</th><th>Event Message</th><th>Details</th></tr>
+      </thead>
+      <tbody><tr><td class='mono'>20:19:50.120</td><td><strong>SYSTEM</strong></td><td><span class="badge badge-info">INFO</span></td><td>Loaded IEEE 9-Bus (IEC 220 kV / 50 Hz) (9 buses, 12 SIPROTEC 5 IEDs)</td><td class='sub'></td></tr></tbody>
+    </table>
+
+    <footer class="doc-footer">
+      <span>IEC Grid &amp; Siemens SIPROTEC 5 Co-Simulation Platform</span>
+      <span>Self-Contained Engineering Dossier — Print / Save as PDF Ready</span>
+    </footer>
+  </div>
+</body>
+</html>
